@@ -1,387 +1,1071 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Generador Universal UCAB</title>
     <style>
-        :root {
-            --bg-dark: #0d1117; --panel-bg: #161b22; --border: #30363d;
-            --text: #c9d1d9; --accent: #58a6ff; --success: #2ea043; --danger: #da3633;
+      :root {
+        --bg-dark: #0d1117;
+        --panel-bg: #161b22;
+        --border: #30363d;
+        --text: #c9d1d9;
+        --accent: #58a6ff;
+        --success: #2ea043;
+        --danger: #da3633;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      /* Contenedores */
+      .step-container {
+        display: none;
+        width: 100%;
+        height: 100vh;
+        padding: 20px;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: center;
+        overflow-y: auto;
+      }
+      .step-active {
+        display: flex;
+      }
+      .app-title {
+        color: var(--accent);
+        margin-bottom: 5px;
+        text-align: center;
+      }
+      .app-desc {
+        color: #8b949e;
+        text-align: center;
+        margin-bottom: 20px;
+        max-width: 600px;
+        line-height: 1.5;
+      }
+      .form-box {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        width: 100%;
+        max-width: 900px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        margin-bottom: 20px;
+      }
+
+      /* Botones */
+      .btn {
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        transition: 0.2s;
+        color: white;
+        display: inline-flex;
+        justify-content: center;
+      }
+      .btn-success {
+        background-color: var(--success);
+        font-size: 1.1rem;
+        width: 100%;
+        margin-top: 15px;
+      }
+      .btn-success:hover {
+        background-color: #3fb950;
+        transform: translateY(-2px);
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text);
+        margin-top: 10px;
+        width: 100%;
+      }
+      .btn-outline:hover {
+        background: #21262d;
+      }
+      .btn-back {
+        background: transparent;
+        color: #8b949e;
+        border: 1px solid var(--border);
+        padding: 8px 15px;
+        margin-bottom: 15px;
+        align-self: flex-start;
+      }
+
+      /* Paso 1: Selección */
+      .subject-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 10px;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding-right: 10px;
+      }
+      .subject-check {
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: 0.2s;
+        font-size: 0.9rem;
+      }
+      .subject-check:hover {
+        border-color: var(--accent);
+      }
+      .subject-check input {
+        margin-right: 10px;
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+      }
+
+      /* Paso 2: Ranking Drag&Drop */
+      .ranking-group {
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+      }
+      .ranking-group h3 {
+        margin-top: 0;
+        color: #fff;
+        font-size: 1.1rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+      .sortable-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .sortable-item {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        cursor: grab;
+        transition: background 0.2s;
+      }
+      .sortable-item:active {
+        cursor: grabbing;
+      }
+      .sortable-item.dragging {
+        opacity: 0.4;
+        border: 1px dashed var(--accent);
+      }
+      .drag-handle {
+        margin-right: 15px;
+        color: #8b949e;
+        font-size: 1.2rem;
+      }
+      .rank-number {
+        background: var(--accent);
+        color: #000;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.8rem;
+        margin-right: 15px;
+      }
+
+      /* Paso 3: Malla */
+      .main-layout {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .sidebar {
+        width: 320px;
+        background-color: var(--panel-bg);
+        border-right: 1px solid var(--border);
+        padding: 20px;
+        overflow-y: auto;
+      }
+      .schedule-area {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .inv-card {
+        background: #21262d;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 10px;
+        cursor: grab;
+        border-left: 5px solid;
+      }
+      .s-title {
+        font-weight: bold;
+        font-size: 0.85rem;
+        display: block;
+        color: #fff;
+      }
+      .s-prof {
+        font-size: 0.75rem;
+        color: var(--accent);
+        display: block;
+        margin: 4px 0;
+      }
+
+      .schedule-grid {
+        display: grid;
+        grid-template-columns: 80px repeat(7, 1fr);
+        grid-template-rows: 40px repeat(28, 25px);
+        gap: 1px;
+        background-color: var(--border);
+        border: 1px solid var(--border);
+        width: 100%;
+        max-width: 1100px;
+        position: relative;
+      }
+      .header {
+        background: #30363d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.8rem;
+      }
+      .time-label {
+        background: #161b22;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 0.7rem;
+        color: #8b949e;
+      }
+      .cell {
+        background: var(--bg-dark);
+      }
+      .cell.hover {
+        background: rgba(88, 166, 255, 0.15);
+        border: 1px dashed var(--accent);
+      }
+      .dropped-block {
+        padding: 6px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        color: white;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 10;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+        line-height: 1.2;
+        animation: popIn 0.3s;
+      }
+      @keyframes popIn {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
         }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .del-btn {
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        background: rgba(0, 0, 0, 0.3);
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        font-size: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
 
-        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-dark); color: var(--text); overflow-x: hidden; }
-
-        /* Contenedores */
-        .step-container { display: none; width: 100%; height: 100vh; padding: 20px; box-sizing: border-box; flex-direction: column; align-items: center; overflow-y: auto; }
-        .step-active { display: flex; }
-        .app-title { color: var(--accent); margin-bottom: 5px; text-align: center; }
-        .app-desc { color: #8b949e; text-align: center; margin-bottom: 20px; max-width: 600px; line-height: 1.5; }
-        .form-box { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 25px; width: 100%; max-width: 900px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); margin-bottom: 20px; }
-        
-        /* Botones */
-        .btn { padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; transition: 0.2s; color: white; display: inline-flex; justify-content: center; }
-        .btn-success { background-color: var(--success); font-size: 1.1rem; width: 100%; margin-top: 15px;}
-        .btn-success:hover { background-color: #3fb950; transform: translateY(-2px); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); margin-top: 10px; width: 100%;}
-        .btn-outline:hover { background: #21262d; }
-        .btn-back { background: transparent; color: #8b949e; border: 1px solid var(--border); padding: 8px 15px; margin-bottom: 15px; align-self: flex-start;}
-
-        /* Paso 1: Selección */
-        .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; max-height: 50vh; overflow-y: auto; padding-right: 10px;}
-        .subject-check { background: var(--bg-dark); border: 1px solid var(--border); padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; transition: 0.2s; font-size:0.9rem;}
-        .subject-check:hover { border-color: var(--accent); }
-        .subject-check input { margin-right: 10px; cursor: pointer; width: 16px; height: 16px;}
-
-        /* Paso 2: Ranking Drag&Drop */
-        .ranking-group { background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
-        .ranking-group h3 { margin-top: 0; color: #fff; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px;}
-        .sortable-list { display: flex; flex-direction: column; gap: 8px; }
-        .sortable-item { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: flex; align-items: center; cursor: grab; transition: background 0.2s;}
-        .sortable-item:active { cursor: grabbing; }
-        .sortable-item.dragging { opacity: 0.4; border: 1px dashed var(--accent); }
-        .drag-handle { margin-right: 15px; color: #8b949e; font-size: 1.2rem; }
-        .rank-number { background: var(--accent); color: #000; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; margin-right: 15px; }
-
-        /* Paso 3: Malla */
-        .main-layout { display: flex; width: 100%; height: 100%; overflow: hidden; }
-        .sidebar { width: 320px; background-color: var(--panel-bg); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; }
-        .schedule-area { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
-        .inv-card { background: #21262d; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; cursor: grab; border-left: 5px solid; }
-        .s-title { font-weight: bold; font-size: 0.85rem; display: block; color: #fff; }
-        .s-prof { font-size: 0.75rem; color: var(--accent); display: block; margin: 4px 0; }
-        
-        .schedule-grid { display: grid; grid-template-columns: 80px repeat(7, 1fr); grid-template-rows: 40px repeat(28, 25px); gap: 1px; background-color: var(--border); border: 1px solid var(--border); width: 100%; max-width: 1100px; position: relative; }
-        .header { background: #30363d; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; }
-        .time-label { background: #161b22; display: flex; justify-content: center; align-items: center; font-size: 0.7rem; color: #8b949e; }
-        .cell { background: var(--bg-dark); }
-        .cell.hover { background: rgba(88, 166, 255, 0.15); border: 1px dashed var(--accent); }
-        .dropped-block { padding: 6px; border-radius: 4px; font-size: 0.65rem; color: white; position: relative; display: flex; flex-direction: column; overflow: hidden; z-index: 10; box-shadow: 0 4px 6px rgba(0,0,0,0.4); line-height: 1.2; animation: popIn 0.3s;}
-        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .del-btn { position: absolute; top: 1px; right: 1px; background: rgba(0,0,0,0.3); border: none; color: white; cursor: pointer; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: flex; justify-content: center; align-items: center; }
-
-        /* Modal */
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-box { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 12px; padding: 25px; width: 650px; max-height: 90vh; overflow-y: auto; }
-        .opt-btn { width: 100%; text-align: left; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; color: white; background: #21262d; transition: 0.2s;}
-        .opt-btn strong { color: var(--accent); font-size: 1.1rem; display: block; margin-bottom: 5px;}
-        .opt-btn:hover { background: #30363d; border-color: var(--accent); transform: scale(1.02); }
+      /* Modal */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+      .modal-box {
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 25px;
+        width: 650px;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .opt-btn {
+        width: 100%;
+        text-align: left;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        color: white;
+        background: #21262d;
+        transition: 0.2s;
+      }
+      .opt-btn strong {
+        color: var(--accent);
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 5px;
+      }
+      .opt-btn:hover {
+        background: #30363d;
+        border-color: var(--accent);
+        transform: scale(1.02);
+      }
     </style>
-</head>
-<body>
-
-<div id="step1" class="step-container step-active">
-    <h1 class="app-title">🛠️ Armador de Horarios UCAB</h1>
-    <p class="app-desc">Paso 1: La base de datos ya está precargada con todas las secciones. Selecciona qué materias inscribirás este semestre.</p>
-    <div class="form-box">
-        <div class="subject-grid" id="materias-checkboxes">
-            </div>
-        <button class="btn btn-success" onclick="irPaso2()">Ir al Paso 2: Ordenar Profesores ➔</button>
+  </head>
+  <body>
+    <div id="step1" class="step-container step-active">
+      <h1 class="app-title">🛠️ Armador de Horarios UCAB</h1>
+      <p class="app-desc">
+        Paso 1: La base de datos ya está precargada con todas las secciones.
+        Selecciona qué materias inscribirás este semestre.
+      </p>
+      <div class="form-box">
+        <div class="subject-grid" id="materias-checkboxes"></div>
+        <button class="btn btn-success" onclick="irPaso2()">
+          Ir al Paso 2: Ordenar Profesores ➔
+        </button>
+      </div>
     </div>
-</div>
 
-<div id="step2" class="step-container">
-    <button class="btn btn-back" onclick="irPaso1()">⬅️ Volver a selección de materias</button>
-    <h1 class="app-title">⭐ Tu Top de Profesores</h1>
-    <p class="app-desc">Paso 2: Arrastra a tus profesores favoritos hacia arriba (#1) y a los peores hacia abajo. Observa los días y horas para decidir.</p>
-    <div class="form-box" id="ranking-container" style="max-width: 900px;"></div>
-    <div style="max-width: 900px; width: 100%; display: flex; gap: 10px;">
-        <button class="btn btn-success" style="flex: 2; margin-top:0;" onclick="procesarRankingYGenerar()">✨ Calcular las Mejores Combinaciones</button>
-        <button class="btn btn-outline" style="flex: 1; margin-top:0;" onclick="irPaso3Manual()">Omitir y armar manualmente</button>
+    <div id="step2" class="step-container">
+      <button class="btn btn-back" onclick="irPaso1()">
+        ⬅️ Volver a selección de materias
+      </button>
+      <h1 class="app-title">⭐ Tu Top de Profesores</h1>
+      <p class="app-desc">
+        Paso 2: Arrastra a tus profesores favoritos hacia arriba (#1) y a los
+        peores hacia abajo. Observa los días y horas para decidir.
+      </p>
+      <div
+        class="form-box"
+        id="ranking-container"
+        style="max-width: 900px"
+      ></div>
+      <div style="max-width: 900px; width: 100%; display: flex; gap: 10px">
+        <button
+          class="btn btn-success"
+          style="flex: 2; margin-top: 0"
+          onclick="procesarRankingYGenerar()"
+        >
+          ✨ Calcular las Mejores Combinaciones
+        </button>
+        <button
+          class="btn btn-outline"
+          style="flex: 1; margin-top: 0"
+          onclick="irPaso3Manual()"
+        >
+          Omitir y armar manualmente
+        </button>
+      </div>
     </div>
-</div>
 
-<div id="step3" class="step-container" style="padding: 0;">
-    <div class="overlay" id="resultadosOverlay">
+    <div id="step3" class="step-container" style="padding: 0">
+      <div class="overlay" id="resultadosOverlay">
         <div class="modal-box">
-            <h2 style="color:var(--success);">🎉 ¡Opciones Calculadas!</h2>
-            <p>Se eliminaron todas las combinaciones que chocaban en hora. Estas son las mejores según tu Top:</p>
-            <div id="opciones-generadas"></div>
-            <button class="btn btn-outline" style="width:100%; margin-top: 15px;" onclick="cerrarModalResultados()">Cerrar y ver malla manual</button>
+          <h2 style="color: var(--success)">🎉 ¡Opciones Calculadas!</h2>
+          <p>
+            Se eliminaron todas las combinaciones que chocaban en hora. Estas
+            son las mejores según tu Top:
+          </p>
+          <div id="opciones-generadas"></div>
+          <button
+            class="btn btn-outline"
+            style="width: 100%; margin-top: 15px"
+            onclick="cerrarModalResultados()"
+          >
+            Cerrar y ver malla manual
+          </button>
         </div>
-    </div>
-    <div class="main-layout">
+      </div>
+      <div class="main-layout">
         <div class="sidebar">
-            <button class="btn btn-back" style="width:100%; padding: 8px; font-size:0.85rem;" onclick="irPaso1()">⬅️ Cambiar Materias</button>
-            <h2 style="margin-top:0;">Tus Secciones</h2>
-            <p style="font-size:0.75rem; color:#8b949e;">Arrastra al horario. El sistema bloqueará clases que choquen.</p>
-            <div id="inventory-cards"></div>
+          <button
+            class="btn btn-back"
+            style="width: 100%; padding: 8px; font-size: 0.85rem"
+            onclick="irPaso1()"
+          >
+            ⬅️ Cambiar Materias
+          </button>
+          <h2 style="margin-top: 0">Tus Secciones</h2>
+          <p style="font-size: 0.75rem; color: #8b949e">
+            Arrastra al horario. El sistema bloqueará clases que choquen.
+          </p>
+          <div id="inventory-cards"></div>
         </div>
         <div class="schedule-area">
-            <div style="width:100%; max-width:1100px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h2 style="margin:0;">📅 Mi Horario</h2>
-                <div>
-                    <button class="btn btn-outline" style="margin-top:0; border-color:var(--success); color:var(--success);" onclick="abrirModalResultados()">🪄 Ver Opciones</button>
-                    <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger); margin-top:0; margin-left:10px;" onclick="limpiarMalla()">🗑️ Limpiar</button>
-                </div>
+          <div
+            style="
+              width: 100%;
+              max-width: 1100px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 10px;
+            "
+          >
+            <h2 style="margin: 0">📅 Mi Horario</h2>
+            <div>
+              <button
+                class="btn btn-outline"
+                style="
+                  margin-top: 0;
+                  border-color: var(--success);
+                  color: var(--success);
+                "
+                onclick="abrirModalResultados()"
+              >
+                🪄 Ver Opciones
+              </button>
+              <button
+                class="btn btn-outline"
+                style="
+                  color: var(--danger);
+                  border-color: var(--danger);
+                  margin-top: 0;
+                  margin-left: 10px;
+                "
+                onclick="limpiarMalla()"
+              >
+                🗑️ Limpiar
+              </button>
             </div>
-            <div class="schedule-grid" id="grid"></div>
+          </div>
+          <div class="schedule-grid" id="grid"></div>
         </div>
+      </div>
     </div>
-</div>
 
-<script>
-    // BASE DE DATOS COMPRIMIDA DE LA UNIVERSIDAD (Extraída del HTML)
-    // Formato: "NRC|Materia|Profesor|d,start,span|d,start,span..."
-    const rawData = [
-        "26505|Álgebra Lineal|Por Asignar|3,14,4|6,14,6", "26737|Álgebra Lineal|Por Asignar|2,2,4|4,2,6",
-        "26004|Matemáticas Discretas|Varela Costa, María Teresa|2,6,4|3,8,4|5,8,2", "25816|Matemáticas Discretas|Martínez León, Henry José|2,8,4|4,2,2|5,8,4",
-        "25770|Matemáticas Discretas|Valencia Zambrano, Irving Alfredo|2,2,2|4,10,4|5,8,4", "26005|Matemáticas Discretas|Espitia Moronta, Robert|2,6,6|4,8,4",
-        "25769|Matemáticas Discretas|Valencia Zambrano, Irving Alfredo|2,14,4|4,16,2|6,14,4",
-        "25799|Algoritmos y Estructuras de Datos|Hernández Barrera, Omar Jesús|2,14,4|6,4,8", "25976|Algoritmos y Estructuras de Datos|León Espinoza, Yisheng|4,4,4|6,4,8",
-        "25780|Algoritmos y Estructuras de Datos|Mendoza, Lia Roxana|4,8,4|5,14,8", "25779|Algoritmos y Estructuras de Datos|Mendoza, Lia Roxana|3,14,8|4,18,4",
-        "25782|Algoritmos y Estructuras de Datos|Hernández Barrera, Omar Jesús|4,4,4|5,14,8", "25776|Algoritmos y Estructuras de Datos|Meza Houtteman, Oscar José|2,18,4|3,18,4",
-        "25787|Inglés I|Rivas García, Fredi Alfonso|4,10,6", "27091|Inglés I|Rivas García, Fredi Alfonso|6,8,6", "25788|Inglés I|Youssif Jorge, Rosa|5,18,6",
-        "26435|Cálculo Diferencial|Cardenas Cardenas, Augusto José|4,10,6|5,14,4", "25490|Cálculo Diferencial|Por Asignar|3,2,4|5,2,6",
-        "25288|Contabilidad Financiera|Ávila Dos Ramos, Rafael José|2,10,4|3,2,4", "25289|Contabilidad Financiera|Rodríguez Rodríguez, Bricelis Rosa|3,10,4|6,10,4",
-        "25290|Contabilidad Financiera|Rodríguez Rodríguez, Bricelis Rosa|3,14,4|6,14,4",
-        "25496|Cálculo Integral|Por Asignar|4,16,4|5,20,4", "26724|Cálculo Integral|Por Asignar|4,2,4|5,2,4",
-        "25622|Física General|García León, Pedro José|2,14,4|3,8,6", "27064|Física General|Por Asignar|4,20,4|5,14,6", "27063|Física General|Por Asignar|2,10,6|6,10,4",
-        "26976|Sistemas de Información|Hernández de López, Fanny Xiomara|5,6,6", "25768|Sistemas de Información|Ortega, Dinarle Milagro|3,14,6", "26007|Sistemas de Información|Cardoso Militao, Lúcia Isabel|2,12,6",
-        "25222|Innovación y Emprendimiento|González Altuna, Hirwing del Carmen|7,2,4", "25223|Innovación y Emprendimiento|González Altuna, Hirwing del Carmen|8,2,4",
-        "25224|Innovación y Emprendimiento|González Bravo, Yoel Modesto|8,2,4", "25225|Innovación y Emprendimiento|Sulbarán Hereira, Werner José|7,2,4",
-        "25226|Innovación y Emprendimiento|Sulbarán Hereira, Werner José|8,2,4", "25227|Innovación y Emprendimiento|Aponte Castillo, Scampola Carolina|7,2,4",
-        "26226|Innovación y Emprendimiento|Lanz Rodríguez, Adriana Carolina|7,2,4", "26969|Innovación y Emprendimiento|Barrios Álvarez, Jesús Enrique|8,2,4",
-        "26228|Innovación y Emprendimiento|Barrios Álvarez, Jesús Enrique|7,2,4", "25229|Innovación y Emprendimiento|García Castro, Wladimir|7,2,4", "25945|Innovación y Emprendimiento|García Castro, Wladimir|8,2,4",
-        "27161|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|7,6,4", "26968|Ecología, Ambiente y Sustentabilidad|Sánchez Castellanos, Douglas Antonio|6,18,4",
-        "26967|Ecología, Ambiente y Sustentabilidad|Méndez de Carrera, Debbie Elizabeth|6,14,4", "26966|Ecología, Ambiente y Sustentabilidad|Méndez de Carrera, Debbie Elizabeth|6,6,4",
-        "26394|Ecología, Ambiente y Sustentabilidad|Soledad Rodríguez, Beatriz Elena|5,18,4", "26062|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|5,6,4",
-        "25813|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|4,18,4", "25453|Ecología, Ambiente y Sustentabilidad|Iskandar Nahas, Laila|4,14,4",
-        "25011|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|4,6,4", "25010|Ecología, Ambiente y Sustentabilidad|Soledad Rodríguez, Beatriz Elena|3,18,4",
-        "25009|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|3,6,4", "25008|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|2,14,4",
-        "25007|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|2,4,4", "26965|Ecología, Ambiente y Sustentabilidad|Sánchez Castellanos, Douglas Antonio|6,6,4",
-        "25099|Principios de Marketing|Catanese Bottaro, Tomasita Isabel|3,2,6", "25293|Principios de Marketing|Valero Quintero, Eduardo Enrique|3,14,6",
-        "25298|Electiva: Planificación Estratégica|Venegas Pereira, Gerardo Luis|8,8,6",
-        "25485|Álgebra y Trigonometría|Por Asignar|2,6,4|6,6,4", "26712|Álgebra y Trigonometría|Quintero Davila, José Luis|3,20,4|5,20,4",
-        "25562|Fundamentos de Programación|Por Asignar|4,2,6", "25567|Fundamentos de Programación|Holguín Valdez, Rodolfo Enrique|2,16,6",
-        "25568|Fundamentos de Programación|Holguín Valdez, Rodolfo Enrique|4,8,6", "25569|Fundamentos de Programación|Graterol Martínez, Daniel José|6,10,6", "25570|Fundamentos de Programación|Taipe, Miguel Lorenzo|6,14,6",
-        "25549|Lógica|Sué Del Duca, Antonio José|2,2,2|6,2,4", "26425|Lógica|Por Asignar|2,4,2|5,2,4", "25552|Lógica|Por Asignar|2,16,2|5,16,4",
-        "26766|Ética Profesional|Por Asignar|5,26,4",
-        "25771|Algoritmos y Programación|Castillo Pacheco, José Gregorio|5,12,6", "25777|Algoritmos y Programación|Holguín Valdez, Rodolfo Enrique|6,2,6",
-        "25980|Algoritmos y Programación|Castillo Pacheco, José Gregorio|3,8,6", "25772|Algoritmos y Programación|Holguín Valdez, Rodolfo Enrique|5,14,6", "25773|Algoritmos y Programación|Castillo Pacheco, José Gregorio|4,12,6",
-        "25756|Gestión de Proyectos de Software|Hernández de López, Fanny Xiomara|6,26,6", "26139|Gestión de Proyectos de Software|Hernández de López, Fanny Xiomara|7,26,6",
-        "25759|Evaluación de Sistemas Informáticos|Vásquez García, María Carolina del Valle|7,12,6",
-        "25995|Computación en la Nube|Bravo Viloria, Jhoberth Andrés|2,22,4", "26986|Arquitecturas Empresariales|Ortega, Dinarle Milagro|7,18,6",
-        "27294|Algoritmos y Estructuras de Datos (Práctica)|Meza Houtteman, Oscar José|4,14,4", "27295|Algoritmos y Estructuras de Datos (Práctica)|Meza Houtteman, Oscar José|4,18,4",
-        "27001|Ciberseguridad (Práctica)|Por Asignar|6,22,4", "25807|Ciberseguridad (Práctica)|Lara Domínguez, Gustavo Adolfo|6,4,4",
-        "27000|Ciberseguridad (Práctica)|Ferrer Zapata, Francis Elena|5,8,4", "25806|Ciberseguridad (Práctica)|Ferrer Zapata, Francis Elena|5,4,4",
-        "25805|Computación en la Nube (Práctica)|Bravo Viloria, Jhoberth Andrés|4,22,4", "25804|Computación en la Nube (Práctica)|Bravo Viloria, Jhoberth Andrés|3,22,4",
-        "25537|Identidad, Liderazgo y Compromiso I|Marius Martínez, Leticia|2,10,4", "25538|Identidad, Liderazgo y Compromiso I|Cadenas Quintero, Benedicto Javier|3,14,4",
-        "26396|Identidad, Liderazgo y Compromiso I|Cova Vargas, Yelibeth del Valle|6,10,4", "26852|Identidad, Liderazgo y Compromiso I|Camacho Mujica, Yuleima del Carmen|4,10,4",
-        "25003|Identidad, Liderazgo y Compromiso II|Por Asignar|2,10,4", "25006|Identidad, Liderazgo y Compromiso II|Por Asignar|4,14,4",
-        "25833|Identidad, Liderazgo y Compromiso II|Por Asignar|6,10,4", "25836|Identidad, Liderazgo y Compromiso II|Por Asignar|2,14,4",
-        "25838|Identidad, Liderazgo y Compromiso II|Por Asignar|3,14,4", "25004|Identidad, Liderazgo y Compromiso II|Por Asignar|3,10,4", "25249|Identidad, Liderazgo y Compromiso II|Por Asignar|5,14,4",
-        "25417|Competencia Textual en Español|Mestas Pérez, Marielena de la Coromoto|3,8,4|5,8,4", "25413|Competencia Textual en Español|Adrián Segovia, Thays Del Valle|2,6,4|4,6,4",
+    <script>
+      // BASE DE DATOS COMPRIMIDA DE LA UNIVERSIDAD (Extraída del HTML)
+      // Formato: "NRC|Materia|Profesor|d,start,span|d,start,span..."
+      const rawData = [
+        "26505|Álgebra Lineal|Por Asignar|3,14,4|6,14,6",
+        "26737|Álgebra Lineal|Por Asignar|2,2,4|4,2,6",
+        "25485|Álgebra y Trigonometría|Por Asignar|2,6,4|6,6,4",
+        "26712|Álgebra y Trigonometría|Quintero Davila, José Luis|3,20,4|5,20,4",
+        "25776|Algoritmos y Estructuras de Datos|Meza Houtteman, Oscar José|2,18,4|3,18,4",
+        "25779|Algoritmos y Estructuras de Datos|Mendoza, Lia Roxana|3,14,8|4,18,4",
+        "25780|Algoritmos y Estructuras de Datos|Mendoza, Lia Roxana|4,8,4|5,14,8",
+        "25782|Algoritmos y Estructuras de Datos|Hernández Barrera, Omar Jesús|4,4,4|5,14,8",
+        "25799|Algoritmos y Estructuras de Datos|Hernández Barrera, Omar Jesús|2,14,4|6,4,8",
+        "25976|Algoritmos y Estructuras de Datos|León Espinoza, Yisheng|4,4,4|6,4,8",
+        "27294|Algoritmos y Estructuras de Datos (Práctica)|Meza Houtteman, Oscar José|4,14,4",
+        "27295|Algoritmos y Estructuras de Datos (Práctica)|Meza Houtteman, Oscar José|4,18,4",
+        "25771|Algoritmos y Programación|Castillo Pacheco, José Gregorio|5,12,6",
+        "25772|Algoritmos y Programación|Holguín Valdez, Rodolfo Enrique|5,14,6",
+        "25773|Algoritmos y Programación|Castillo Pacheco, José Gregorio|4,12,6",
+        "25777|Algoritmos y Programación|Holguín Valdez, Rodolfo Enrique|6,2,6",
+        "25980|Algoritmos y Programación|Castillo Pacheco, José Gregorio|3,8,6",
+        "25785|Arquitectura del Computador Aplicada|Ruíz Rondón, Eva Alexandra|2,14,4|3,14,4",
+        "26990|Arquitectura del Computador Aplicada|Ruíz Rondón, Eva Alexandra|2,4,4|3,4,4",
+        "26992|Arquitectura del Computador Aplicada|Murillo Gonzalez, Luz Karime|3,4,4|6,14,4",
+        "25802|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|3,8,4",
+        "26154|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|2,8,4",
+        "26994|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|3,18,4",
+        "26995|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|2,18,4",
+        "26986|Arquitecturas Empresariales|Ortega, Dinarle Milagro|7,18,6",
+        "25790|Aseguramiento de la Calidad del Software|Suárez, Ernesto|2,14,6",
+        "26982|Aseguramiento de la Calidad del Software|Suárez, Ernesto|2,8,6",
+        "25490|Cálculo Diferencial|Por Asignar|3,2,4|5,2,6",
+        "26435|Cálculo Diferencial|Cardenas Cardenas, Augusto José|4,10,6|5,14,4",
+        "25496|Cálculo Integral|Por Asignar|4,16,4|5,20,4",
+        "26724|Cálculo Integral|Por Asignar|4,2,4|5,2,4",
+        "25499|Cálculo Vectorial|Bastidas Ravelo, Kahela de Jesús|2,8,4|4,10,4",
+        "26416|Cálculo Vectorial|Por Asignar|3,10,4|4,10,4",
+        "25781|Ciberseguridad|Lara Domínguez, Gustavo Adolfo|3,4,4",
+        "26999|Ciberseguridad|Ferrer Zapata, Francis Elena|2,18,4",
+        "25806|Ciberseguridad (Práctica)|Ferrer Zapata, Francis Elena|5,4,4",
+        "25807|Ciberseguridad (Práctica)|Lara Domínguez, Gustavo Adolfo|6,4,4",
+        "27000|Ciberseguridad (Práctica)|Ferrer Zapata, Francis Elena|5,8,4",
+        "27001|Ciberseguridad (Práctica)|Por Asignar|6,22,4",
+        "25413|Competencia Textual en Español|Adrián Segovia, Thays Del Valle|2,6,4|4,6,4",
         "26310|Competencia Textual en Español|Mestas Pérez, Marielena de la Coromoto|3,4,4|5,4,4",
-        "26016|Laboratorio de Física|Lavado Sánchez, Juan Carlos|5,2,4", "26519|Laboratorio de Física|Lavado Sánchez, Juan Carlos|3,4,4",
-        "27195|Laboratorio de Física|Ferreira Arévalo, Edgar José|3,8,4", "27196|Laboratorio de Física|Ferreira Arévalo, Edgar José|4,4,4",
-        "27193|Laboratorio de Física|Lárez Natera, Joszaira Del Valle|6,8,4", "27194|Laboratorio de Física|Lárez Natera, Joszaira Del Valle|2,6,4",
-        "26520|Laboratorio de Física|Por Asignar|5,14,4", "26521|Laboratorio de Física|Por Asignar|5,18,4",
-        "25625|Ingeniería Económica|Por Asignar|2,2,6", "25626|Ingeniería Económica|Por Asignar|2,2,6", "25627|Ingeniería Económica|Por Asignar|6,2,6", "26053|Ingeniería Económica|Por Asignar|4,6,6",
-        "26999|Ciberseguridad|Ferrer Zapata, Francis Elena|2,18,4", "25781|Ciberseguridad|Lara Domínguez, Gustavo Adolfo|3,4,4",
-        "26994|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|3,18,4", "26995|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|2,18,4",
-        "25802|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|3,8,4", "26154|Arquitectura del Computador Aplicada (Práctica)|Ruíz Rondón, Eva Alexandra|2,8,4",
-        "25774|Inglés II|González Nahmens, Amasilis del Carmen|2,18,6", "27093|Inglés II|González Nahmens, Amasilis del Carmen|4,18,6", "25775|Inglés II|González Nahmens, Amasilis del Carmen|3,18,6",
-        "26988|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,20,4", "26989|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,16,4",
-        "26984|Redes de Comunicación de Datos (Práctica)|Russoniello Antonacci, Antonio|3,20,4", "25803|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,10,4",
-        "26987|Redes de Comunicación de Datos (Práctica)|Russoniello Antonacci, Antonio|3,16,4", "26243|Literatura General: Medioevo.|Goyo Ponte, Einar Santiago|2,18,6",
-        "26416|Cálculo Vectorial|Por Asignar|3,10,4|4,10,4", "25499|Cálculo Vectorial|Bastidas Ravelo, Kahela de Jesús|2,8,4|4,10,4",
-        "26762|Ecuaciones Diferenciales Ordinarias|Por Asignar|6,14,6", "25501|Ecuaciones Diferenciales Ordinarias|Estrada, Luis Enrique|5,2,4|6,14,2",
-        "25763|Programación Orientada a la Web|Lara Campos, Rafael Antonio|5,18,6", "26010|Programación Orientada a la Web|Sánchez Padilla, Hermes Samuel|2,8,6", "26563|Programación Orientada a la Web|Por Asignar|6,8,6",
-        "26137|Ingeniería de Software|Goncalves Da Silva, Marlene|4,6,4|6,4,4", "25764|Ingeniería de Software|Pérez de Ovalles, María Angélica|3,10,4|5,10,4", "26011|Ingeniería de Software|Pérez de Ovalles, María Angélica|3,6,4|5,6,4",
-        "26136|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|4,18,4|5,14,4", "25985|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|3,14,4|6,8,4", "26573|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|2,14,4|4,14,4",
-        "26990|Arquitectura del Computador Aplicada|Ruíz Rondón, Eva Alexandra|2,4,4|3,4,4", "26992|Arquitectura del Computador Aplicada|Murillo Gonzalez, Luz Karime|3,4,4|6,14,4", "25785|Arquitectura del Computador Aplicada|Ruíz Rondón, Eva Alexandra|2,14,4|3,14,4",
-        "25982|Inteligencia Artificial: Aprendizaje Automático|Por Asignar|3,20,4|4,20,4", "25795|Inteligencia Artificial: Aprendizaje Automático|La Fontaine García, Gustavo Adolfo|4,14,4|5,8,4",
-        "25789|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,2,6", "25791|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,8,6", "26983|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,14,6", "26985|Inteligencia de Negocios|Por Asignar|2,2,6",
-        "25811|Electiva: Introducción al Idioma Italiano|Alba Álvarez, María Gabriela|5,14,4", "26925|Electiva: Criptoeconomía.|Por Asignar|5,8,6", "26619|Electiva: Enigmas in Edgar Allan Poe’s Universe.|León López, Elida Celestina|4,18,4",
-        "25758|Sistemas de Bases de Datos|Cardoso Militao, Lúcia Isabel|3,8,6|4,12,4", "25760|Sistemas de Bases de Datos|Goncalves Da Silva, Marlene|2,14,4|6,8,6", "26977|Sistemas de Bases de Datos|Cardoso Militao, Lúcia Isabel|3,14,6|4,16,4", "26138|Sistemas de Bases de Datos|Fernandes Agrela, Ana Karina|2,6,4|3,6,6",
-        "27111|Desarrollo de Software|Ponce Mavárez, Bismarck Ricardo|2,24,4|5,20,4", "25783|Desarrollo de Software|Alonzo Sánchez, Carlos Eduardo|2,4,4|6,20,4",
-        "25757|Inglés Técnico|Lista Mancilla, Olga Carolina|6,24,6", "25809|Electiva: Desarrollo de Videojuegos con Unity.|Gómez Chacón, Carlos Esteban|4,4,6",
-        "26871|Electiva: Auxilio Médico Integral|De Faria Freitas, Christopher Orlando|3,14,6", "26534|Electiva: Introduction to Data Science|Cunto Morales, Giorgio|2,2,6",
-        "26617|Electiva: Canto Coral.|Espinoza Quintero, Rafael Eloy|2,14,6", "26903|Electiva: Implementación de Redes Cisco|Level Manzo, Eudys Alexander|3,16,6",
-        "26321|Electiva: Introducción al Francés|Rodriguez Carrillo, Karen Heleana|2,12,4", "25907|Electiva: Introducción al Coreano|Por Asignar|3,16,4",
-        "25440|Electiva: Lengua de Señas Venezolana para la Inclusión.|Rumbos Ruíz, Henry José|2,14,4", "25909|Electiva: Inglés Intercultural|Almeida Franca, Luis Alberto|6,14,4",
-        "25761|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|4,16,6", "25986|Tópicos Especiales de Programación|León Espinoza, Yisheng|4,8,6", "26564|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|3,14,6", "27026|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|5,14,6",
-        "26981|Tópicos Especiales para la Gestión de Datos|Djenanian Dertorossian, Armen|2,8,6", "25797|Tópicos Especiales para la Gestión de Datos|Djenanian Dertorossian, Armen|2,2,6",
-        "25786|Redes de Comunicación de Datos|Russoniello Antonacci, Antonio|3,6,6", "26150|Redes de Comunicación de Datos|Murillo Gonzalez, Luz Karime|4,4,6",
-        "26006|Investigación de Operaciones|Becemberg Lippo, Rafael Enrique|3,14,4|5,16,4", "27094|Investigación de Operaciones|Becemberg Lippo, Rafael Enrique|3,18,4|5,12,4", "25778|Investigación de Operaciones|Quintero Davila, José Luis|2,8,4|4,2,4",
-        "26008|Sistemas Operativos|Hernández Barrera, Omar Jesús|3,2,4|4,14,4", "26140|Sistemas Operativos|Lara Domínguez, Gustavo Adolfo|2,4,4|5,4,4",
+        "25417|Competencia Textual en Español|Mestas Pérez, Marielena de la Coromoto|3,10,4|5,10,4",
+        "25995|Computación en la Nube|Bravo Viloria, Jhoberth Andrés|2,22,4",
+        "25804|Computación en la Nube (Práctica)|Bravo Viloria, Jhoberth Andrés|3,22,4",
+        "25805|Computación en la Nube (Práctica)|Bravo Viloria, Jhoberth Andrés|4,22,4",
+        "26993|Consultoría y Marca Personal|Sarmiento Arteaga, Mariely Carolina|4,4,4",
+        "25288|Contabilidad Financiera|Ávila Dos Ramos, Rafael José|2,10,4|3,2,4",
+        "25289|Contabilidad Financiera|Rodríguez Rodríguez, Bricelis Rosa|3,10,4|6,10,4",
+        "25290|Contabilidad Financiera|Rodríguez Rodríguez, Bricelis Rosa|3,14,4|6,14,4",
+        "25783|Desarrollo de Software|Alonzo Sánchez, Carlos Eduardo|2,4,4|6,20,4",
+        "27111|Desarrollo de Software|Ponce Mavárez, Bismarck Ricardo|2,24,4|5,20,4",
+        "25007|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|2,4,4",
+        "26965|Ecología, Ambiente y Sustentabilidad|Sánchez Castellanos, Douglas Antonio|6,6,4",
+        "26966|Ecología, Ambiente y Sustentabilidad|Méndez de Carrera, Debbie Elizabeth|6,6,4",
+        "26967|Ecología, Ambiente y Sustentabilidad|Méndez de Carrera, Debbie Elizabeth|6,14,4",
+        "26968|Ecología, Ambiente y Sustentabilidad|Sánchez Castellanos, Douglas Antonio|6,18,4",
+        "27161|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|7,6,4",
+        "25008|Ecología, Ambiente y Sustentabilidad|Eizaguirre Piñera, María del Carmen|2,14,4",
+        "25009|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|3,6,4",
+        "25010|Ecología, Ambiente y Sustentabilidad|Soledad Rodríguez, Beatriz Elena|3,18,4",
+        "25011|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|4,6,4",
+        "25453|Ecología, Ambiente y Sustentabilidad|Iskandar Nahas, Laila|4,14,4",
+        "25813|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|4,18,4",
+        "26062|Ecología, Ambiente y Sustentabilidad|Cristian López, Carmen Teresa|5,6,4",
+        "26394|Ecología, Ambiente y Sustentabilidad|Soledad Rodríguez, Beatriz Elena|5,18,4",
+        "25501|Ecuaciones Diferenciales Ordinarias|Estrada, Luis Enrique|5,2,4|6,14,2",
+        "26762|Ecuaciones Diferenciales Ordinarias|Por Asignar|6,14,6",
+        "26871|Electiva: Auxilio Médico Integral|De Faria Freitas, Christopher Orlando|3,14,6",
+        "26617|Electiva: Canto Coral.|Espinoza Quintero, Rafael Eloy|2,14,6",
+        "26257|Electiva: Creación en Medios Digitales|Marquina Lozada, Victoria Andrea|7,2,6",
+        "26925|Electiva: Criptoeconomía.|Por Asignar|5,8,6",
+        "25447|Electiva: Desarrollo de Software Fintech.|Fernandes Agrela, Ana Karina|3,12,6",
+        "25809|Electiva: Desarrollo de Videojuegos con Unity.|Gómez Chacón, Carlos Esteban|4,4,6",
+        "26619|Electiva: Enigmas in Edgar Allan Poe’s Universe.|León López, Elida Celestina|4,18,4",
+        "26320|Electiva: Fundamentos del Italiano.|Rossi Contrera, Juan Miguel|6,12,4",
+        "26903|Electiva: Implementación de Redes Cisco|Level Manzo, Eudys Alexander|3,16,6",
+        "25909|Electiva: Inglés Intercultural|Almeida Franca, Luis Alberto|6,14,4",
+        "25910|Electiva: Inglés para Entornos Globales|Rengel Rivas, Liz Yaremi|4,18,4",
+        "27258|Electiva: Internet de las Cosas|Russoniello Antonacci, Antonio|5,14,6",
+        "27118|Electiva: Introducción a la Blockchain.|Russoniello Antonacci, Antonio|5,6,6",
+        "25907|Electiva: Introducción al Coreano|Por Asignar|3,16,4",
+        "26321|Electiva: Introducción al Francés|Rodriguez Carrillo, Karen Heleana|2,12,4",
+        "25811|Electiva: Introducción al Idioma Italiano|Alba Álvarez, María Gabriela|5,14,4",
+        "25908|Electiva: Introducción al Idioma Portugués|Tavares Lourenco, Ricardo|3,6,4",
+        "26534|Electiva: Introduction to Data Science|Cunto Morales, Giorgio|2,2,6",
+        "25440|Electiva: Lengua de Señas Venezolana para la Inclusión.|Rumbos Ruíz, Henry José|2,14,4",
+        "25307|Electiva: Neuromarketing|Bocaranda León, Rafael José|3,14,6",
+        "25298|Electiva: Planificación Estratégica|Venegas Pereira, Gerardo Luis|8,8,6",
+        "25971|Electricidad y Magnetismo|Por Asignar|2,18,4|6,2,6",
+        "26766|Ética Profesional|Por Asignar|5,26,4",
+        "25759|Evaluación de Sistemas Informáticos|Vásquez García, María Carolina del Valle|7,12,6",
+        "25622|Física General|García León, Pedro José|2,14,4|3,8,6",
+        "27063|Física General|Por Asignar|2,10,6|6,10,4",
+        "27064|Física General|Por Asignar|4,20,4|5,14,6",
+        "25562|Fundamentos de Programación|Por Asignar|4,2,6",
+        "25567|Fundamentos de Programación|Holguín Valdez, Rodolfo Enrique|2,16,6",
+        "25568|Fundamentos de Programación|Holguín Valdez, Rodolfo Enrique|4,8,6",
+        "25569|Fundamentos de Programación|Graterol Martínez, Daniel José|6,10,6",
+        "25570|Fundamentos de Programación|Taipe, Miguel Lorenzo|6,14,6",
+        "26139|Gestión de Proyectos de Software|Hernández de López, Fanny Xiomara|7,26,6",
+        "25756|Gestión de Proyectos de Software|Hernández de López, Fanny Xiomara|6,26,6",
+        "26396|Identidad, Liderazgo y Compromiso I|Cova Vargas, Yelibeth del Valle|6,10,4",
+        "25537|Identidad, Liderazgo y Compromiso I|Marius Martínez, Leticia|2,10,4",
+        "25538|Identidad, Liderazgo y Compromiso I|Cadenas Quintero, Benedicto Javier|3,14,4",
+        "26852|Identidad, Liderazgo y Compromiso I|Camacho Mujica, Yuleima del Carmen|4,10,4",
+        "25003|Identidad, Liderazgo y Compromiso II|Por Asignar|2,10,4",
+        "25836|Identidad, Liderazgo y Compromiso II|Por Asignar|2,14,4",
+        "25838|Identidad, Liderazgo y Compromiso II|Por Asignar|3,14,4",
+        "25004|Identidad, Liderazgo y Compromiso II|Por Asignar|3,10,4",
+        "25005|Identidad, Liderazgo y Compromiso II|Por Asignar",
+        "25006|Identidad, Liderazgo y Compromiso II|Por Asignar|4,14,4",
+        "25249|Identidad, Liderazgo y Compromiso II|Por Asignar|5,14,4",
+        "25833|Identidad, Liderazgo y Compromiso II|Por Asignar|6,10,4",
+        "25784|Ingeniería de Requisitos|Cardoso Militao, Lúcia Isabel|5,8,6",
+        "26980|Ingeniería de Requisitos|Cardoso Militao, Lúcia Isabel|5,14,6",
+        "25764|Ingeniería de Software|Pérez de Ovalles, María Angélica|3,10,4|5,10,4",
+        "26011|Ingeniería de Software|Pérez de Ovalles, María Angélica|3,6,4|5,6,4",
+        "26137|Ingeniería de Software|Goncalves Da Silva, Marlene|4,6,4|6,4,4",
+        "25625|Ingeniería Económica|Por Asignar|2,2,6",
+        "25626|Ingeniería Económica|Por Asignar|2,2,6",
+        "25627|Ingeniería Económica|Por Asignar|6,2,6",
+        "26053|Ingeniería Económica|Por Asignar|4,6,6",
+        "25787|Inglés I|Rivas García, Fredi Alfonso|4,10,6",
+        "25788|Inglés I|Youssif Jorge, Rosa|5,18,6",
+        "27091|Inglés I|Rivas García, Fredi Alfonso|6,8,6",
+        "25774|Inglés II|González Nahmens, Amasilis del Carmen|2,18,6",
+        "25775|Inglés II|González Nahmens, Amasilis del Carmen|3,18,6",
+        "27093|Inglés II|González Nahmens, Amasilis del Carmen|4,18,6",
+        "25757|Inglés Técnico|Lista Mancilla, Olga Carolina|6,24,6",
+        "25222|Innovación y Emprendimiento|González Altuna, Hirwing del Carmen|7,2,4",
+        "26228|Innovación y Emprendimiento|Barrios Álvarez, Jesús Enrique|7,2,4",
+        "26969|Innovación y Emprendimiento|Barrios Álvarez, Jesús Enrique|8,2,4",
+        "25223|Innovación y Emprendimiento|González Altuna, Hirwing del Carmen|8,2,4",
+        "25224|Innovación y Emprendimiento|González Bravo, Yoel Modesto|8,2,4",
+        "25225|Innovación y Emprendimiento|Sulbarán Hereira, Werner José|7,2,4",
+        "25226|Innovación y Emprendimiento|Sulbarán Hereira, Werner José|8,2,4",
+        "25227|Innovación y Emprendimiento|Aponte Castillo, Scampola Carolina|7,2,4",
+        "25229|Innovación y Emprendimiento|García Castro, Wladimir|7,2,4",
+        "25945|Innovación y Emprendimiento|García Castro, Wladimir|8,2,4",
+        "26226|Innovación y Emprendimiento|Lanz Rodríguez, Adriana Carolina|7,2,4",
+        "25795|Inteligencia Artificial: Aprendizaje Automático|La Fontaine García, Gustavo Adolfo|4,14,4|5,8,4",
+        "25982|Inteligencia Artificial: Aprendizaje Automático|Por Asignar|3,20,4|4,20,4",
+        "25789|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,2,6",
+        "25791|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,8,6",
+        "26983|Inteligencia de Negocios|Di Vasta Valente, Concettina|2,14,6",
+        "26985|Inteligencia de Negocios|Por Asignar|2,2,6",
+        "25985|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|3,14,4|6,8,4",
+        "26136|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|4,18,4|5,14,4",
+        "26573|Interacción Humano-Computador|Gómez Chacón, Carlos Esteban|2,14,4|4,14,4",
+        "25778|Investigación de Operaciones|Quintero Davila, José Luis|2,8,4|4,2,4",
+        "26006|Investigación de Operaciones|Becemberg Lippo, Rafael Enrique|3,14,4|5,16,4",
+        "27094|Investigación de Operaciones|Becemberg Lippo, Rafael Enrique|3,18,4|5,12,4",
+        "26016|Laboratorio de Física|Lavado Sánchez, Juan Carlos|5,2,4",
+        "26519|Laboratorio de Física|Lavado Sánchez, Juan Carlos|3,4,4",
+        "26520|Laboratorio de Física|Por Asignar|5,14,4",
+        "26521|Laboratorio de Física|Por Asignar|5,18,4",
+        "27193|Laboratorio de Física|Lárez Natera, Joszaira Del Valle|6,8,4",
+        "27194|Laboratorio de Física|Lárez Natera, Joszaira Del Valle|2,6,4",
+        "27195|Laboratorio de Física|Ferreira Arévalo, Edgar José|3,8,4",
+        "27196|Laboratorio de Física|Ferreira Arévalo, Edgar José|4,4,4",
+        "26243|Literatura General: Medioevo.|Goyo Ponte, Einar Santiago|2,18,6",
+        "25549|Lógica|Sué Del Duca, Antonio José|2,2,2|6,2,4",
+        "25552|Lógica|Por Asignar|2,16,2|5,16,4",
+        "26425|Lógica|Por Asignar|2,4,2|5,2,4",
+        "25769|Matemáticas Discretas|Valencia Zambrano, Irving Alfredo|2,14,4|4,16,2|6,14,4",
+        "25770|Matemáticas Discretas|Valencia Zambrano, Irving Alfredo|2,2,2|4,10,4|5,8,4",
+        "25816|Matemáticas Discretas|Martínez León, Henry José|2,8,4|4,2,2|5,8,4",
+        "26004|Matemáticas Discretas|Varela Costa, María Teresa|2,6,4|3,8,4|5,8,2",
+        "26005|Matemáticas Discretas|Espitia Moronta, Robert|2,6,6|4,8,4",
         "27019|Métodos Numéricos|Por Asignar|5,4,4",
-        "26414|Probabilidad y Estadística|Campos Marrero, José Miguel|4,20,4|6,16,4", "25939|Probabilidad y Estadística|Campos Marrero, José Miguel|3,16,4|6,20,4", "26751|Probabilidad y Estadística|Campos Marrero, José Miguel|3,20,4|5,20,4",
-        "26993|Consultoría y Marca Personal|Sarmiento Arteaga, Mariely Carolina|4,4,4", "25910|Electiva: Inglés para Entornos Globales|Rengel Rivas, Liz Yaremi|4,18,4",
-        "26257|Electiva: Creación en Medios Digitales|Marquina Lozada, Victoria Andrea|7,2,6", "26878|Pensamiento y Estética.|Di Giuseppe Febles, Giann Alessandro|2,14,4|5,14,4",
-        "27258|Electiva: Internet de las Cosas|Russoniello Antonacci, Antonio|5,14,6", "25456|Comunicación Oral.|Por Asignar|2,4,4|4,4,4", "25857|Comunicación Gráfica.|Por Asignar|2,14,8",
-        "25307|Electiva: Neuromarketing|Bocaranda León, Rafael José|3,14,6", "25767|Programación Orientada a Objetos|Castro Gonzalez, Marcel Jose|5,8,4|6,4,8", "25766|Programación Orientada a Objetos|Mendoza, Lia Roxana|3,4,4|4,4,4|5,4,4", "25983|Programación Orientada a Objetos|Castillo Pacheco, José Gregorio|3,4,4|4,8,4|5,8,4",
-        "25765|Organización del Computador|Hernández Barrera, Omar Jesús|3,8,4|4,18,4", "26009|Organización del Computador|Hernández Barrera, Omar Jesús|2,18,4|5,8,4"
-    ];
+        "25765|Organización del Computador|Hernández Barrera, Omar Jesús|3,8,4|4,18,4",
+        "26009|Organización del Computador|Hernández Barrera, Omar Jesús|2,18,4|5,8,4",
+        "26338|Organización del Computador|Hernández Barrera, Omar Jesús|3,14,4|6,14,4",
+        "26878|Pensamiento y Estética.|Di Giuseppe Febles, Giann Alessandro|2,14,4|5,14,4",
+        "25099|Principios de Marketing|Catanese Bottaro, Tomasita Isabel|3,2,6",
+        "25293|Principios de Marketing|Valero Quintero, Eduardo Enrique|3,14,6",
+        "25939|Probabilidad y Estadística|Campos Marrero, José Miguel|3,16,4|6,20,4",
+        "26414|Probabilidad y Estadística|Campos Marrero, José Miguel|4,20,4|6,16,4",
+        "26751|Probabilidad y Estadística|Campos Marrero, José Miguel|3,20,4|5,20,4",
+        "25763|Programación Orientada a la Web|Lara Campos, Rafael Antonio|5,18,6",
+        "26010|Programación Orientada a la Web|Por Asignar|2,8,6",
+        "26563|Programación Orientada a la Web|Por Asignar|5,4,6",
+        "25766|Programación Orientada a Objetos|Mendoza, Lia Roxana|3,4,4|4,4,4|5,4,4",
+        "25767|Programación Orientada a Objetos|Castro Gonzalez, Marcel Jose|5,8,4|6,4,8",
+        "25983|Programación Orientada a Objetos|Castillo Pacheco, José Gregorio|3,4,4|4,8,4|5,8,4",
+        "25786|Redes de Comunicación de Datos|Russoniello Antonacci, Antonio|3,6,6",
+        "26150|Redes de Comunicación de Datos|Murillo Gonzalez, Luz Karime|4,4,6",
+        "25803|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,10,4",
+        "26984|Redes de Comunicación de Datos (Práctica)|Russoniello Antonacci, Antonio|3,20,4",
+        "26987|Redes de Comunicación de Datos (Práctica)|Russoniello Antonacci, Antonio|3,16,4",
+        "26988|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,20,4",
+        "26989|Redes de Comunicación de Datos (Práctica)|Murillo Gonzalez, Luz Karime|4,16,4",
+        "25758|Sistemas de Bases de Datos|Cardoso Militao, Lúcia Isabel|3,8,6|4,12,4",
+        "25760|Sistemas de Bases de Datos|Goncalves Da Silva, Marlene|2,14,4|6,8,6",
+        "26138|Sistemas de Bases de Datos|Fernandes Agrela, Ana Karina|2,6,4|3,6,6",
+        "26977|Sistemas de Bases de Datos|Cardoso Militao, Lúcia Isabel|3,14,6|4,16,4",
+        "25768|Sistemas de Información|Ortega, Dinarle Milagro|3,14,6",
+        "26976|Sistemas de Información|Hernández de López, Fanny Xiomara|5,6,6",
+        "26007|Sistemas de Información|Cardoso Militao, Lúcia Isabel|2,12,6",
+        "26008|Sistemas Operativos|Hernández Barrera, Omar Jesús|3,2,4|4,14,4",
+        "26140|Sistemas Operativos|Lara Domínguez, Gustavo Adolfo|2,4,4|5,4,4",
+        "25761|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|4,16,6",
+        "25986|Tópicos Especiales de Programación|León Espinoza, Yisheng|4,8,6",
+        "26564|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|3,14,6",
+        "27026|Tópicos Especiales de Programación|Fuentes Salazar, Luis Reynaldo|5,14,6",
+        "25797|Tópicos Especiales para la Gestión de Datos|Djenanian Dertorossian, Armen|2,2,6",
+        "26981|Tópicos Especiales para la Gestión de Datos|Djenanian Dertorossian, Armen|2,8,6",
+      ];
 
-    let bdCompleta = []; let bdSeleccionada = []; let placedNRCs = [];
-    const diasMapa = ['','','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-    const colores = ['#0071bb', '#1c7c54', '#c4151c', '#f1b417', '#6f42c1', '#8e44ad', '#fd7e14', '#20c997', '#e83e8c'];
+      let bdCompleta = [];
+      let bdSeleccionada = [];
+      let placedNRCs = [];
+      const diasMapa = [
+        "",
+        "",
+        "Lunes",
+        "Martes",
+        "Miércoles",
+        "Jueves",
+        "Viernes",
+        "Sábado",
+        "Domingo",
+      ];
+      const colores = [
+        "#0071bb",
+        "#1c7c54",
+        "#c4151c",
+        "#f1b417",
+        "#6f42c1",
+        "#8e44ad",
+        "#fd7e14",
+        "#20c997",
+        "#e83e8c",
+      ];
 
-    window.onload = () => {
-        rawData.forEach(str => {
-            let partes = str.split('|');
-            let m = { id: Date.now()+Math.random(), nrc: partes[0], title: partes[1], prof: partes[2], color: '#000', bloques: [], prioridad: 0 };
-            for(let i=3; i<partes.length; i++){
-                let bData = partes[i].split(',').map(Number);
-                let horaStart = Math.floor(bData[1]/2 + 6).toString().padStart(2,'0') + ':' + (bData[1]%2===0?'00':'30');
-                let endH = bData[1] + bData[2]; let horaEnd = Math.floor(endH/2 + 6).toString().padStart(2,'0') + ':' + (endH%2===0?'00':'50');
-                m.bloques.push({ dia: bData[0], row: bData[1], span: bData[2], timeTxt: `${horaStart}-${horaEnd}` });
-            }
-            bdCompleta.push(m);
+      window.onload = () => {
+        rawData.forEach((str) => {
+          let partes = str.split("|");
+          let m = {
+            id: Date.now() + Math.random(),
+            nrc: partes[0],
+            title: partes[1],
+            prof: partes[2],
+            color: "#000",
+            bloques: [],
+            prioridad: 0,
+          };
+          for (let i = 3; i < partes.length; i++) {
+            let bData = partes[i].split(",").map(Number);
+            let horaStart =
+              Math.floor(bData[1] / 2 + 6)
+                .toString()
+                .padStart(2, "0") +
+              ":" +
+              (bData[1] % 2 === 0 ? "00" : "30");
+            let endH = bData[1] + bData[2];
+            let horaEnd =
+              Math.floor(endH / 2 + 6)
+                .toString()
+                .padStart(2, "0") +
+              ":" +
+              (endH % 2 === 0 ? "00" : "50");
+            m.bloques.push({
+              dia: bData[0],
+              row: bData[1],
+              span: bData[2],
+              timeTxt: `${horaStart}-${horaEnd}`,
+            });
+          }
+          bdCompleta.push(m);
         });
         renderCheckboxes();
-    };
+      };
 
-    function renderCheckboxes() {
-        let materiasUnicas = [...new Set(bdCompleta.map(m => m.title))].sort();
-        let div = document.getElementById('materias-checkboxes');
-        div.innerHTML = '';
-        materiasUnicas.forEach(mat => {
-            div.innerHTML += `<label class="subject-check"><input type="checkbox" value="${mat}"><span>${mat}</span></label>`;
+      function renderCheckboxes() {
+        let materiasUnicas = [
+          ...new Set(bdCompleta.map((m) => m.title)),
+        ].sort();
+        let div = document.getElementById("materias-checkboxes");
+        div.innerHTML = "";
+        materiasUnicas.forEach((mat) => {
+          div.innerHTML += `<label class="subject-check"><input type="checkbox" value="${mat}"><span>${mat}</span></label>`;
         });
-    }
+      }
 
-    function irPaso1() { document.getElementById('step2').classList.remove('step-active'); document.getElementById('step3').classList.remove('step-active'); document.getElementById('step1').classList.add('step-active'); }
+      function irPaso1() {
+        document.getElementById("step2").classList.remove("step-active");
+        document.getElementById("step3").classList.remove("step-active");
+        document.getElementById("step1").classList.add("step-active");
+      }
 
-    function irPaso2() {
-        let checkboxes = document.querySelectorAll('#materias-checkboxes input:checked');
-        if(checkboxes.length === 0) { alert("Selecciona al menos una materia."); return; }
-        let seleccionadas = Array.from(checkboxes).map(cb => cb.value);
-        bdSeleccionada = bdCompleta.filter(m => seleccionadas.includes(m.title));
-        
-        let mUnicas = [...new Set(bdSeleccionada.map(m=>m.title))];
-        bdSeleccionada.forEach(m => m.color = colores[mUnicas.indexOf(m.title) % colores.length]);
+      function irPaso2() {
+        let checkboxes = document.querySelectorAll(
+          "#materias-checkboxes input:checked",
+        );
+        if (checkboxes.length === 0) {
+          alert("Selecciona al menos una materia.");
+          return;
+        }
+        let seleccionadas = Array.from(checkboxes).map((cb) => cb.value);
+        bdSeleccionada = bdCompleta.filter((m) =>
+          seleccionadas.includes(m.title),
+        );
 
-        document.getElementById('step1').classList.remove('step-active'); document.getElementById('step2').classList.add('step-active');
+        let mUnicas = [...new Set(bdSeleccionada.map((m) => m.title))];
+        bdSeleccionada.forEach(
+          (m) => (m.color = colores[mUnicas.indexOf(m.title) % colores.length]),
+        );
+
+        document.getElementById("step1").classList.remove("step-active");
+        document.getElementById("step2").classList.add("step-active");
 
         let agrupado = {};
-        bdSeleccionada.forEach(m => { if(!agrupado[m.title]) agrupado[m.title] = new Map(); agrupado[m.title].set(m.nrc, m); });
+        bdSeleccionada.forEach((m) => {
+          if (!agrupado[m.title]) agrupado[m.title] = new Map();
+          agrupado[m.title].set(m.nrc, m);
+        });
 
-        let container = document.getElementById('ranking-container'); container.innerHTML = '';
+        let container = document.getElementById("ranking-container");
+        container.innerHTML = "";
         for (let mat in agrupado) {
-            let html = `<div class="ranking-group"><h3>${mat}</h3><div class="sortable-list">`;
-            agrupado[mat].forEach((data, nrc) => {
-                let txtHorario = data.bloques.map(b => `<b>${diasMapa[b.dia]}</b> ${b.timeTxt}`).join(' | ');
-                html += `<div class="sortable-item" draggable="true" data-nrc="${nrc}" style="border-left: 5px solid ${data.color};">
+          let html = `<div class="ranking-group"><h3>${mat}</h3><div class="sortable-list">`;
+          agrupado[mat].forEach((data, nrc) => {
+            let txtHorario = data.bloques
+              .map((b) => `<b>${diasMapa[b.dia]}</b> ${b.timeTxt}`)
+              .join(" | ");
+            html += `<div class="sortable-item" draggable="true" data-nrc="${nrc}" style="border-left: 5px solid ${data.color};">
                     <span class="drag-handle">☰</span><span class="rank-number"></span>
                     <div style="flex-grow:1;"><b>${data.prof}</b> <small style="color:var(--accent);">(NRC: ${nrc})</small><br>
                     <small style="color:#8b949e; font-size:0.8rem;">🕒 ${txtHorario}</small></div></div>`;
-            });
-            html += `</div></div>`; container.innerHTML += html;
+          });
+          html += `</div></div>`;
+          container.innerHTML += html;
         }
-        iniciarDragAndDrop(); actualizarNumeros();
-    }
+        iniciarDragAndDrop();
+        actualizarNumeros();
+      }
 
-    function iniciarDragAndDrop() {
-        const lists = document.querySelectorAll('.sortable-list');
-        lists.forEach(list => {
-            list.addEventListener('dragstart', e => { if(e.target.classList.contains('sortable-item')) setTimeout(() => e.target.classList.add('dragging'), 0); });
-            list.addEventListener('dragend', e => { if(e.target.classList.contains('sortable-item')){ e.target.classList.remove('dragging'); actualizarNumeros(); }});
-            list.addEventListener('dragover', e => { e.preventDefault(); const afterElement = getDragAfterElement(list, e.clientY); const dragging = document.querySelector('.dragging');
-                if(dragging){ if (afterElement == null) list.appendChild(dragging); else list.insertBefore(dragging, afterElement); }
-            });
+      function iniciarDragAndDrop() {
+        const lists = document.querySelectorAll(".sortable-list");
+        lists.forEach((list) => {
+          list.addEventListener("dragstart", (e) => {
+            if (e.target.classList.contains("sortable-item"))
+              setTimeout(() => e.target.classList.add("dragging"), 0);
+          });
+          list.addEventListener("dragend", (e) => {
+            if (e.target.classList.contains("sortable-item")) {
+              e.target.classList.remove("dragging");
+              actualizarNumeros();
+            }
+          });
+          list.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(list, e.clientY);
+            const dragging = document.querySelector(".dragging");
+            if (dragging) {
+              if (afterElement == null) list.appendChild(dragging);
+              else list.insertBefore(dragging, afterElement);
+            }
+          });
         });
-    }
+      }
 
-    function getDragAfterElement(container, y) {
-        const draggableElements = [...container.querySelectorAll('.sortable-item:not(.dragging)')];
-        return draggableElements.reduce((closest, child) => { const box = child.getBoundingClientRect(); const offset = y - box.top - box.height / 2;
-            if (offset < 0 && offset > closest.offset) return { offset: offset, element: child }; else return closest;
-        }, { offset: Number.NEGATIVE_INFINITY }).element;
-    }
+      function getDragAfterElement(container, y) {
+        const draggableElements = [
+          ...container.querySelectorAll(".sortable-item:not(.dragging)"),
+        ];
+        return draggableElements.reduce(
+          (closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset)
+              return { offset: offset, element: child };
+            else return closest;
+          },
+          { offset: Number.NEGATIVE_INFINITY },
+        ).element;
+      }
 
-    function actualizarNumeros() { document.querySelectorAll('.sortable-list').forEach(list => list.querySelectorAll('.sortable-item').forEach((item, index) => item.querySelector('.rank-number').textContent = index + 1)); }
+      function actualizarNumeros() {
+        document
+          .querySelectorAll(".sortable-list")
+          .forEach((list) =>
+            list
+              .querySelectorAll(".sortable-item")
+              .forEach(
+                (item, index) =>
+                  (item.querySelector(".rank-number").textContent = index + 1),
+              ),
+          );
+      }
 
-    function procesarRankingYGenerar() {
-        document.querySelectorAll('.sortable-list').forEach(list => list.querySelectorAll('.sortable-item').forEach((item, index) => {
-            bdSeleccionada.forEach(m => { if(m.nrc === item.dataset.nrc) m.prioridad = index + 1; });
-        }));
+      function procesarRankingYGenerar() {
+        document.querySelectorAll(".sortable-list").forEach((list) =>
+          list.querySelectorAll(".sortable-item").forEach((item, index) => {
+            bdSeleccionada.forEach((m) => {
+              if (m.nrc === item.dataset.nrc) m.prioridad = index + 1;
+            });
+          }),
+        );
         generarHorariosMagicos();
-    }
+      }
 
-    function irPaso3Manual() { prepararGrid(); document.getElementById('step2').classList.remove('step-active'); document.getElementById('step3').classList.add('step-active'); }
-
-    function generarHorariosMagicos() {
+      function irPaso3Manual() {
         prepararGrid();
-        let materiasUnicas = [...new Set(bdSeleccionada.map(m => m.title))]; let grupos = materiasUnicas.map(titulo => bdSeleccionada.filter(m => m.title === titulo));
+        document.getElementById("step2").classList.remove("step-active");
+        document.getElementById("step3").classList.add("step-active");
+      }
+
+      function generarHorariosMagicos() {
+        prepararGrid();
+        let materiasUnicas = [...new Set(bdSeleccionada.map((m) => m.title))];
+        let grupos = materiasUnicas.map((titulo) =>
+          bdSeleccionada.filter((m) => m.title === titulo),
+        );
         let validCombinations = [];
 
         function backtrack(index, comboActual) {
-            if (index === grupos.length) { validCombinations.push([...comboActual]); return; }
-            let nrcsVistos = new Set(); 
-            for (let opcion of grupos[index]) {
-                if(nrcsVistos.has(opcion.nrc)) continue; nrcsVistos.add(opcion.nrc);
-                if (!hayChoqueConCombo(comboActual, opcion.nrc)) { comboActual.push(opcion.nrc); backtrack(index + 1, comboActual); comboActual.pop(); }
+          if (index === grupos.length) {
+            validCombinations.push([...comboActual]);
+            return;
+          }
+          let nrcsVistos = new Set();
+          for (let opcion of grupos[index]) {
+            if (nrcsVistos.has(opcion.nrc)) continue;
+            nrcsVistos.add(opcion.nrc);
+            if (!hayChoqueConCombo(comboActual, opcion.nrc)) {
+              comboActual.push(opcion.nrc);
+              backtrack(index + 1, comboActual);
+              comboActual.pop();
             }
+          }
         }
         backtrack(0, []);
 
-        let combosPuntuados = validCombinations.map(combo => {
-            let score = 0; let viernes = false;
-            combo.forEach(nrc => { let datos = bdSeleccionada.find(m => m.nrc === nrc); score += datos.prioridad * 10; if(datos.bloques.some(b => b.dia == 6)) viernes = true; });
-            if(viernes) score += 50; 
-            return { nrcs: combo, score: score, viernes: viernes };
+        let combosPuntuados = validCombinations.map((combo) => {
+          let score = 0;
+          let viernes = false;
+          combo.forEach((nrc) => {
+            let datos = bdSeleccionada.find((m) => m.nrc === nrc);
+            score += datos.prioridad * 10;
+            if (datos.bloques.some((b) => b.dia == 6)) viernes = true;
+          });
+          if (viernes) score += 50;
+          return { nrcs: combo, score: score, viernes: viernes };
         });
 
         combosPuntuados.sort((a, b) => a.score - b.score);
-        let top5 = combosPuntuados.slice(0, 5); let divOpciones = document.getElementById('opciones-generadas'); divOpciones.innerHTML = '';
+        let top5 = combosPuntuados.slice(0, 5);
+        let divOpciones = document.getElementById("opciones-generadas");
+        divOpciones.innerHTML = "";
 
-        if(top5.length === 0) { divOpciones.innerHTML = `<p style="color:var(--danger); text-align:center;"><b>¡Imposible! ❌</b><br>Tus materias chocan entre sí. Vuelve y quita alguna materia.</p>`; } 
-        else {
-            top5.forEach((opt, idx) => {
-                let nombresProfs = opt.nrcs.map(nrc => { let d = bdSeleccionada.find(m => m.nrc === nrc); return `<b>${d.title.substring(0,5)}.</b>: ${d.prof.split(' ')[0]}`; }).join(' | ');
-                let colorBtn = idx === 0 ? 'var(--success)' : '#21262d'; let txtViernes = opt.viernes ? '⚠️ Tiene clases el Viernes' : '✨ ¡Viernes Libre!';
-                divOpciones.innerHTML += `<button class="opt-btn" style="background:${colorBtn};" onclick="aplicarCombo(['${opt.nrcs.join("','")}'])">
-                    <strong style="${idx===0?'color:white;':''}">Opción ${idx + 1} ${idx===0?'(Mejor)':''}</strong><span style="display:block; font-size:0.8rem; margin-bottom:5px;">${nombresProfs}</span><span style="color:#a8c7fa; font-weight:bold; font-size:0.8rem;">${txtViernes}</span></button>`;
-            });
+        if (top5.length === 0) {
+          divOpciones.innerHTML = `<p style="color:var(--danger); text-align:center;"><b>¡Imposible! ❌</b><br>Tus materias chocan entre sí. Vuelve y quita alguna materia.</p>`;
+        } else {
+          top5.forEach((opt, idx) => {
+            let nombresProfs = opt.nrcs
+              .map((nrc) => {
+                let d = bdSeleccionada.find((m) => m.nrc === nrc);
+                return `<b>${d.title.substring(0, 5)}.</b>: ${d.prof.split(" ")[0]}`;
+              })
+              .join(" | ");
+            let colorBtn = idx === 0 ? "var(--success)" : "#21262d";
+            let txtViernes = opt.viernes
+              ? "⚠️ Tiene clases el Viernes"
+              : "✨ ¡Viernes Libre!";
+            divOpciones.innerHTML += `<button class="opt-btn" style="background:${colorBtn};" onclick="aplicarCombo(['${opt.nrcs.join("','")}'])">
+                    <strong style="${idx === 0 ? "color:white;" : ""}">Opción ${idx + 1} ${idx === 0 ? "(Mejor)" : ""}</strong><span style="display:block; font-size:0.8rem; margin-bottom:5px;">${nombresProfs}</span><span style="color:#a8c7fa; font-weight:bold; font-size:0.8rem;">${txtViernes}</span></button>`;
+          });
         }
-        document.getElementById('step2').classList.remove('step-active'); document.getElementById('step3').classList.add('step-active'); abrirModalResultados();
-    }
+        document.getElementById("step2").classList.remove("step-active");
+        document.getElementById("step3").classList.add("step-active");
+        abrirModalResultados();
+      }
 
-    function hayChoqueConCombo(combo, nuevoNrc) {
-        let bNuevos = bdSeleccionada.find(m => m.nrc === nuevoNrc).bloques;
+      function hayChoqueConCombo(combo, nuevoNrc) {
+        let bNuevos = bdSeleccionada.find((m) => m.nrc === nuevoNrc).bloques;
         for (let nrcEx of combo) {
-            let bEx = bdSeleccionada.find(m => m.nrc === nrcEx).bloques;
-            for (let bn of bNuevos) { for (let be of bEx) { if (bn.dia === be.dia && !(bn.row + bn.span - 1 < be.row || bn.row > be.row + be.span - 1)) return true; } }
+          let bEx = bdSeleccionada.find((m) => m.nrc === nrcEx).bloques;
+          for (let bn of bNuevos) {
+            for (let be of bEx) {
+              if (
+                bn.dia === be.dia &&
+                !(
+                  bn.row + bn.span - 1 < be.row || bn.row > be.row + be.span - 1
+                )
+              )
+                return true;
+            }
+          }
         }
         return false;
-    }
+      }
 
-    function prepararGrid() {
-        const grid = document.getElementById('grid'); grid.innerHTML = '';
-        ['Hora', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'].forEach((d, i) => { const h = document.createElement('div'); h.className = 'header'; h.style.gridColumn = i + 1; h.textContent = d; grid.appendChild(h); });
+      function prepararGrid() {
+        const grid = document.getElementById("grid");
+        grid.innerHTML = "";
+        ["Hora", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"].forEach(
+          (d, i) => {
+            const h = document.createElement("div");
+            h.className = "header";
+            h.style.gridColumn = i + 1;
+            h.textContent = d;
+            grid.appendChild(h);
+          },
+        );
         for (let r = 2; r <= 28; r += 2) {
-            const t = document.createElement('div'); t.className = 'time-label'; t.style.gridRow = `${r} / span 2`; t.textContent = `${Math.floor(r/2 + 6).toString().padStart(2, '0')}:00`; grid.appendChild(t);
-            for (let c = 2; c <= 8; c++) {
-                const cell = document.createElement('div'); cell.className = 'cell'; cell.style.gridRow = `${r} / span 2`; cell.style.gridColumn = c;
-                cell.ondragover = (e) => { e.preventDefault(); cell.classList.add('hover'); }; cell.ondragleave = () => cell.classList.remove('hover');
-                cell.ondrop = (e) => { e.preventDefault(); cell.classList.remove('hover'); const nrc = e.dataTransfer.getData('nrc'); if(!hayChoqueConCombo(placedNRCs, nrc)) colocarNrcEnMalla(nrc); else alert("❌ CHOQUE DE HORARIOS ❌"); };
-                grid.appendChild(cell);
-            }
+          const t = document.createElement("div");
+          t.className = "time-label";
+          t.style.gridRow = `${r} / span 2`;
+          t.textContent = `${Math.floor(r / 2 + 6)
+            .toString()
+            .padStart(2, "0")}:00`;
+          grid.appendChild(t);
+          for (let c = 2; c <= 8; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.style.gridRow = `${r} / span 2`;
+            cell.style.gridColumn = c;
+            cell.ondragover = (e) => {
+              e.preventDefault();
+              cell.classList.add("hover");
+            };
+            cell.ondragleave = () => cell.classList.remove("hover");
+            cell.ondrop = (e) => {
+              e.preventDefault();
+              cell.classList.remove("hover");
+              const nrc = e.dataTransfer.getData("nrc");
+              if (!hayChoqueConCombo(placedNRCs, nrc)) colocarNrcEnMalla(nrc);
+              else alert("❌ CHOQUE DE HORARIOS ❌");
+            };
+            grid.appendChild(cell);
+          }
         }
-        const container = document.getElementById('inventory-cards'); container.innerHTML = ''; let vistos = new Set();
-        bdSeleccionada.forEach(s => {
-            if(!vistos.has(s.nrc)) { vistos.add(s.nrc); const card = document.createElement('div'); card.className = 'inv-card'; card.draggable = true; card.style.borderLeftColor = s.color;
-                card.innerHTML = `<span class="s-title">${s.title}</span><span class="s-prof">${s.prof}</span><div class="s-info">NRC: <b>${s.nrc}</b></div>`;
-                card.ondragstart = (e) => e.dataTransfer.setData('nrc', s.nrc); container.appendChild(card); }
+        const container = document.getElementById("inventory-cards");
+        container.innerHTML = "";
+        let vistos = new Set();
+        bdSeleccionada.forEach((s) => {
+          if (!vistos.has(s.nrc)) {
+            vistos.add(s.nrc);
+            const card = document.createElement("div");
+            card.className = "inv-card";
+            card.draggable = true;
+            card.style.borderLeftColor = s.color;
+            card.innerHTML = `<span class="s-title">${s.title}</span><span class="s-prof">${s.prof}</span><div class="s-info">NRC: <b>${s.nrc}</b></div>`;
+            card.ondragstart = (e) => e.dataTransfer.setData("nrc", s.nrc);
+            container.appendChild(card);
+          }
         });
-    }
+      }
 
-    function colocarNrcEnMalla(nrc) {
-        if(placedNRCs.includes(nrc)) return; let data = bdSeleccionada.find(m => m.nrc === nrc);
-        data.bloques.forEach(b => {
-            const div = document.createElement('div'); div.className = `dropped-block nrc-${nrc}`; div.style.backgroundColor = data.color; div.style.gridColumn = b.dia; div.style.gridRow = `${b.row} / span ${b.span}`;
-            div.innerHTML = `<button class="del-btn" onclick="quitarNrcDeMalla('${nrc}')">×</button><div style="font-weight:bold; margin-bottom:2px;">${data.title}</div><div style="font-size:0.55rem; opacity:0.9;">${data.prof}</div><div style="margin-top:auto; font-size:0.55rem; font-weight:bold;">NRC: ${nrc}</div>`;
-            document.getElementById('grid').appendChild(div);
-        }); placedNRCs.push(nrc);
-    }
+      function colocarNrcEnMalla(nrc) {
+        if (placedNRCs.includes(nrc)) return;
+        let data = bdSeleccionada.find((m) => m.nrc === nrc);
+        data.bloques.forEach((b) => {
+          const div = document.createElement("div");
+          div.className = `dropped-block nrc-${nrc}`;
+          div.style.backgroundColor = data.color;
+          div.style.gridColumn = b.dia;
+          div.style.gridRow = `${b.row} / span ${b.span}`;
+          div.innerHTML = `<button class="del-btn" onclick="quitarNrcDeMalla('${nrc}')">×</button><div style="font-weight:bold; margin-bottom:2px;">${data.title}</div><div style="font-size:0.55rem; opacity:0.9;">${data.prof}</div><div style="margin-top:auto; font-size:0.55rem; font-weight:bold;">NRC: ${nrc}</div>`;
+          document.getElementById("grid").appendChild(div);
+        });
+        placedNRCs.push(nrc);
+      }
 
-    window.quitarNrcDeMalla = (nrc) => { document.querySelectorAll(`.nrc-${nrc}`).forEach(el => el.remove()); placedNRCs = placedNRCs.filter(item => item !== nrc); };
-    window.limpiarMalla = () => { document.querySelectorAll('.dropped-block').forEach(el => el.remove()); placedNRCs = []; };
-    function abrirModalResultados() { document.getElementById('resultadosOverlay').style.display = 'flex'; }
-    function cerrarModalResultados() { document.getElementById('resultadosOverlay').style.display = 'none'; }
-    window.aplicarCombo = (arrNrcs) => { limpiarMalla(); arrNrcs.forEach(nrc => colocarNrcEnMalla(nrc)); cerrarModalResultados(); }
-</script>
-</body>
+      window.quitarNrcDeMalla = (nrc) => {
+        document.querySelectorAll(`.nrc-${nrc}`).forEach((el) => el.remove());
+        placedNRCs = placedNRCs.filter((item) => item !== nrc);
+      };
+      window.limpiarMalla = () => {
+        document
+          .querySelectorAll(".dropped-block")
+          .forEach((el) => el.remove());
+        placedNRCs = [];
+      };
+      function abrirModalResultados() {
+        document.getElementById("resultadosOverlay").style.display = "flex";
+      }
+      function cerrarModalResultados() {
+        document.getElementById("resultadosOverlay").style.display = "none";
+      }
+      window.aplicarCombo = (arrNrcs) => {
+        limpiarMalla();
+        arrNrcs.forEach((nrc) => colocarNrcEnMalla(nrc));
+        cerrarModalResultados();
+      };
+    </script>
+  </body>
 </html>
